@@ -38,7 +38,7 @@
     <div class="wrap">
       <section class="hero" aria-labelledby="hero-title">
         <div><div class="eyebrow">Yang Wang · Data & algorithms</div><h1 id="hero-title">Finding structure<br>in <em>complexity.</em></h1><p class="intro">I’m <strong>Yang</strong>. I explore machine learning, build with data, and turn complex questions into clear, practical experiments.</p><div class="actions"><a class="button" href="#work">Explore my work</a><a class="button light" href="https://github.com/wangyangparis" target="_blank" rel="noopener noreferrer">GitHub profile</a></div><p class="hero-note">Mathematics. Information systems. A curious mind.</p></div>
-        <div><div class="experiment"><div class="experiment-top"><span>A small exploration</span><span id="plot-status">latent_space</span></div><div class="canvas-wrap"><canvas id="plot" role="img" aria-label="Illustrative animated clusters of data points in a latent space"></canvas><span class="plot-label" id="plot-label">Three clusters. One hidden structure.</span><span class="plot-axis" aria-hidden="true">x₁ / x₂</span></div><div class="experiment-controls" role="group" aria-label="Choose an illustrative visualization"><button class="plot-tab" data-mode="clusters" aria-pressed="true">Latent space</button><button class="plot-tab" data-mode="signal" aria-pressed="false">Signal</button><button class="plot-tab" data-mode="network" aria-pressed="false">Connections</button><button class="plot-toggle" id="pause" aria-label="Pause animation">Pause</button></div></div><p class="experiment-caption">Interactive sketch · illustrative data, not project results</p></div>
+        <div><div class="experiment"><div class="experiment-top"><span>Spectral Landscape</span><span>01 / generative study</span></div><div class="canvas-wrap"><canvas id="plot" role="img" aria-label="An animated landscape of fine spectral lines, inspired by signal analysis"></canvas><span class="plot-label">Signals become landscapes.</span></div><div class="experiment-controls"><span style="font-size:11px;color:#acb9ca;padding:8px 0">Frequency · rhythm · form</span><button class="plot-toggle" id="pause" aria-label="Pause animation">Pause</button></div></div><p class="experiment-caption">Inspired by my <a href="https://wangyangparis.github.io/AirbusAnomalyDetectionProject/" target="_blank" rel="noopener noreferrer" style="text-decoration:underline;text-underline-offset:3px">Airbus anomaly detection project</a><br>Generative artwork · illustrative, not measured data</p></div>
       </section>
       <div class="expertise" aria-label="Areas of exploration"><span class="expertise-label">Areas of exploration</span><strong>Machine learning</strong><strong>Natural language processing</strong><strong>Data engineering</strong><strong>Data visualization</strong></div>
       <section class="section" id="work" aria-labelledby="work-title">
@@ -82,28 +82,31 @@
     dialog.addEventListener('click', event => { const r = dialog.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) dialog.close(); });
     const canvas = document.getElementById('plot'), ctx = canvas.getContext('2d');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let mode = 'clusters', paused = reducedMotion.matches, phase = 0, width = 0, height = 0, visible = true, lastTime = 0, frameId = null;
-    const colors = ['#b3efb9', '#77b9d8', '#c4b1e6'];
-    let seed = 1987;
-    function random() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
-    const points = Array.from({length:180}, (_, i) => ({group:i % 3, angle:random() * Math.PI * 2, radius:Math.sqrt(random()), jitter:random() * Math.PI * 2}));
-    const nodes = Array.from({length:35}, () => ({x:.12 + random() * .76, y:.12 + random() * .76, offset:random() * 6.28}));
+    let paused = reducedMotion.matches, phase = 0, width = 0, height = 0, visible = true, lastTime = 0, frameId = null;
     function draw() {
       if (!width || !height) return;
       ctx.clearRect(0,0,width,height);
-      ctx.strokeStyle = '#ffffff08'; ctx.lineWidth = 1;
-      for(let x=25;x<width;x+=30){ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x,height-34);ctx.stroke();}
-      for(let y=25;y<height-34;y+=30){ctx.beginPath();ctx.moveTo(20,y);ctx.lineTo(width-20,y);ctx.stroke();}
-      if(mode === 'clusters'){
-        const centers = [[.32,.37],[.66,.40],[.49,.69]];
-        centers.forEach((c,i) => {const gradient = ctx.createRadialGradient(c[0]*width,c[1]*height,0,c[0]*width,c[1]*height,width*.24);gradient.addColorStop(0,colors[i]+'12');gradient.addColorStop(1,colors[i]+'00');ctx.fillStyle=gradient;ctx.fillRect(0,0,width,height);});
-        points.forEach(p => {const c=centers[p.group], a=p.angle + phase*.045;const x=c[0]*width+Math.cos(a)*p.radius*width*.16+Math.sin(phase*.4+p.jitter)*3;const y=c[1]*height+Math.sin(a)*p.radius*height*.22+Math.cos(phase*.4+p.jitter)*3;ctx.fillStyle=colors[p.group];ctx.globalAlpha=.35+(1-p.radius)*.65;ctx.beginPath();ctx.arc(x,y,1.8+(1-p.radius)*1.1,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
-      } else if(mode === 'signal') {
-        const bandX=width*.66;ctx.fillStyle='#b3efb914';ctx.fillRect(bandX,35,width*.12,height-90);
-        for(let wave=0;wave<2;wave++){ctx.beginPath();ctx.strokeStyle=colors[wave];ctx.lineWidth=wave?1.3:2;for(let x=23;x<width-23;x++){const u=(x-23)/(width-46), envelope=.2+Math.exp(-Math.pow((u-.71)*13,2))*.8;const y=height*.47+Math.sin(u*77-phase*(wave?1.5:2)+wave)*height*.2*envelope+Math.sin(u*19+phase)*height*.04;if(x===23)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.stroke();}
-      } else {
-        const positions=nodes.map(n=>({x:n.x*width+Math.sin(phase*.3+n.offset)*7,y:n.y*(height-50)+Math.cos(phase*.3+n.offset)*7+10}));
-        positions.forEach((p,i)=>{for(let j=i+1;j<positions.length;j++){const q=positions[j],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<width*.22){ctx.strokeStyle='rgba(179,239,185,'+((1-d/(width*.22))*.35)+')';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}}ctx.fillStyle=colors[i%3];ctx.beginPath();ctx.arc(p.x,p.y,i%7===0?4:2.4,0,Math.PI*2);ctx.fill();});
+      const glow=ctx.createRadialGradient(width*.52,height*.5,0,width*.52,height*.5,width*.4);
+      glow.addColorStop(0,'#b3efb90d');glow.addColorStop(1,'#b3efb900');ctx.fillStyle=glow;ctx.fillRect(0,0,width,height);
+      for(let row=0;row<58;row++){
+        const z=row/57,base=height*.32+z*height*.49,spread=.58+.35*z,offset=(1-z)*width*.15;
+        ctx.beginPath();
+        for(let j=0;j<=210;j++){
+          const u=j/210,x=width*.045+u*width*.84*spread+offset;
+          const a=Math.exp(-Math.pow((u-.35-z*.1+Math.sin(phase*.15)*.012)*8.5,2));
+          const b=Math.exp(-Math.pow((u-.72+z*.13)*12,2));
+          const envelope=Math.pow(Math.sin(u*Math.PI),1.2);
+          const lift=(a*(.65+.35*Math.sin(z*4+1))+b*.63)*height*.33;
+          const ripple=Math.sin(u*48+z*13+phase*.18)*height*.012*envelope+Math.sin(u*90-z*7)*height*.004;
+          const y=base-lift+ripple+Math.sin(z*3+phase*.12)*height*.012;
+          if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        const line=ctx.createLinearGradient(0,0,width,0);
+        line.addColorStop(0,'rgba(109,145,198,'+(.3+z*.15)+')');
+        line.addColorStop(.45,'rgba(179,239,185,'+(.38+z*.5)+')');
+        line.addColorStop(.78,'rgba(230,193,166,'+(.32+z*.3)+')');
+        line.addColorStop(1,'rgba(155,183,223,.1)');
+        ctx.strokeStyle=line;ctx.lineWidth=.7;ctx.stroke();
       }
     }
     function resize(){const r=canvas.getBoundingClientRect();width=r.width;height=r.height;const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);draw();}
@@ -111,8 +114,6 @@
     function resume(){if(frameId===null&&!paused&&visible&&!document.hidden)frameId=requestAnimationFrame(loop);}
     function syncPause(){const b=document.getElementById('pause');b.textContent=paused?'Play':'Pause';b.setAttribute('aria-label',paused?'Play animation':'Pause animation');}
     document.getElementById('pause').addEventListener('click',()=>{paused=!paused;syncPause();resume();});
-    const descriptions={clusters:['latent_space','Three clusters. One hidden structure.','Illustrative clusters of data points in a latent space'],signal:['signal_analysis','A quiet signal. An unexpected pattern.','Illustrative waveforms with an anomalous region'],network:['connected_systems','Individual points. Shared connections.','Illustrative network of connected data points']};
-    document.querySelectorAll('.plot-tab').forEach(button=>button.addEventListener('click',()=>{mode=button.dataset.mode;document.querySelectorAll('.plot-tab').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));const d=descriptions[mode];document.getElementById('plot-status').textContent=d[0];document.getElementById('plot-label').textContent=d[1];canvas.setAttribute('aria-label',d[2]);draw();}));
     new ResizeObserver(resize).observe(canvas);
     new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;resume();}).observe(canvas);
     document.addEventListener('visibilitychange',resume);

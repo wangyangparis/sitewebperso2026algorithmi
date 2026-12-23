@@ -5,7 +5,7 @@ A responsive, buildless personal portfolio. Open `index.html` directly, or serve
 ## Included
 
 - Self-contained HTML, CSS, JavaScript and SVG illustrations; no package installation or external fonts.
-- Interactive canvas with three illustrative views and a pause control.
+- Animated Spectral Landscape inspired by the Airbus anomaly detection project, with a pause control.
 - Project category filters and an accessible native case-study dialog.
 - Responsive navigation, keyboard focus, reduced-motion support and descriptive links.
 - Existing projects and notes remain linked to their original destinations.
